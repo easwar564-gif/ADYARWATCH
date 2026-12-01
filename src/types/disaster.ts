@@ -15,6 +15,14 @@ export type DataProvenance =
   | 'AI_ESTIMATE'
   | 'SIMULATED_DEMO';
 
+export type AgentRunStatus = 'Idle' | 'Running' | 'Complete';
+
+export interface AgentPipelineState {
+  agent1: AgentRunStatus;
+  agent2: AgentRunStatus;
+  agent3: AgentRunStatus;
+}
+
 export interface CameraGpsMetadata {
   hasGps: boolean;
   latitude: string;

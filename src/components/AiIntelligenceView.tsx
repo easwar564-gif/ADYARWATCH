@@ -8,6 +8,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import {
+  AgentPipelineState,
   CameraGpsMetadata,
   NavSection,
   ObservationRecord,
@@ -24,12 +25,14 @@ import {
 interface AiIntelligenceViewProps {
   latestObservation: ObservationRecord | null;
   scoredZones: ScoredZone[];
+  agentPipeline?: AgentPipelineState;
   onNavigate: (section: NavSection) => void;
 }
 
 export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
   latestObservation,
   scoredZones,
+  agentPipeline = { agent1: 'Idle', agent2: 'Idle', agent3: 'Complete' },
   onNavigate,
 }) => {
   const [showRawJson, setShowRawJson] = useState<boolean>(false);
@@ -82,9 +85,84 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
           className="atlas-btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
         >
           <span>Station 04 · Atlas Map</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
+
+      {/* Explicit Agentic Workflow Pipeline Strip (Status, Inputs, Outputs) */}
+      <section
+        aria-label="Agentic workflow pipeline status"
+        className="atlas-card-deep p-4 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-ink)]/30 pb-2">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
+            Agentic Workflow Pipeline — Live Execution State
+          </span>
+          <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+            3 Modular Agents (No ADK Claimed)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="atlas-card-flat bg-[var(--bg-surface)] p-3 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-bold uppercase text-[var(--monsoon-indigo)]">
+                AGENT 01 · VISION
+              </span>
+              <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
+                Status: {agentPipeline.agent1}
+              </span>
+            </div>
+            <p className="text-[var(--text-secondary)]">
+              <strong className="text-[var(--text-primary)]">Inputs:</strong> Uploaded JPEG/PNG/WebP image, disaster type, modality, operator notes.
+            </p>
+            <p className="text-[var(--text-secondary)]">
+              <strong className="text-[var(--text-primary)]">Outputs:</strong>{' '}
+              {latestObservation
+                ? `${latestObservation.agent1.severityEstimate} · Water/damage/access JSON`
+                : 'Awaiting image upload'}
+            </p>
+          </div>
+
+          <div className="atlas-card-flat bg-[var(--bg-surface)] p-3 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-bold uppercase text-[var(--verdigris)]">
+                AGENT 02 · GEOLOCATION
+              </span>
+              <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
+                Status: {agentPipeline.agent2}
+              </span>
+            </div>
+            <p className="text-[var(--text-secondary)]">
+              <strong className="text-[var(--text-primary)]">Inputs:</strong> GPS telemetry, altitude AGL, pitch, focal length, sensor width, GCP count.
+            </p>
+            <p className="text-[var(--text-secondary)]">
+              <strong className="text-[var(--text-primary)]">Outputs:</strong>{' '}
+              {liveAgent2.gsdCmPerPixel !== null
+                ? `GSD ${liveAgent2.gsdCmPerPixel} cm/px · ${liveAgent2.accuracyStatusBanner}`
+                : liveAgent2.accuracyStatusBanner}
+            </p>
+          </div>
+
+          <div className="atlas-card-flat bg-[var(--bg-surface)] p-3 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-bold uppercase text-[var(--vermilion)]">
+                AGENT 03 · SPATIAL TRIAGE
+              </span>
+              <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
+                Status: {agentPipeline.agent3}
+              </span>
+            </div>
+            <p className="text-[var(--text-secondary)]">
+              <strong className="text-[var(--text-primary)]">Inputs:</strong> 7 Adyar zones, hazard/exposure/vulnerability factors, What-If &amp; blocked roads.
+            </p>
+            <p className="text-[var(--text-secondary)]">
+              <strong className="text-[var(--text-primary)]">Outputs:</strong>{' '}
+              Top Priority: {scoredZones[0]?.name} ({scoredZones[0]?.computedScore}/100)
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* AGENT 01 — VISION & DAMAGE ASSESSMENT (MONSOON INDIGO ACCENT) */}
       <section className="atlas-card p-5 space-y-4">

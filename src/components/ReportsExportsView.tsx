@@ -13,9 +13,10 @@ import {
   WhatIfSimulationState,
 } from '../types/disaster';
 import {
-  ADYAR_RIVER_POLYLINE,
-  SIMULATED_RISK_POLYGONS,
-} from '../data/adyarCorridorData';
+  buildCsvExportPayload,
+  buildGeoJsonExportPayload,
+  buildJsonExportPayload,
+} from '../utils/exportBuilders';
 import { ProvenanceTag, SheetCornerMarks } from './AtlasMotifs';
 
 interface ReportsExportsViewProps {
@@ -41,13 +42,7 @@ function triggerFileDownload(
   URL.revokeObjectURL(url);
 }
 
-function csvEscape(val: string | number | boolean): string {
-  const s = String(val ?? '');
-  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
-}
+const PREVIEW_TABS = ['json', 'csv', 'geojson'] as const;
 
 export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
   scoredZones,
@@ -58,188 +53,20 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
   const [lastDownloaded, setLastDownloaded] = useState<string | null>(null);
   const [previewTab, setPreviewTab] = useState<'json' | 'csv' | 'geojson'>('json');
 
-  const jsonPayload = useMemo(() => {
-    return JSON.stringify(
-      {
-        system: 'ADYARWATCH — Monsoon Atlas Disaster Command Centre',
-        corridor: 'Adyar River Flood Corridor, Chennai, Tamil Nadu, India',
-        exportedAt: new Date().toISOString(),
-        disclaimers: [
-          'DEMONSTRATION PROTOTYPE: Corridor risk zones, road graphs, and baseline metrics are simulated demonstration data unless connected to verified external telemetry.',
-          'AI-generated image assessments represent visual model estimates and require field confirmation.',
-          'Exact GPS coordinates are never fabricated from image pixels alone.',
-        ],
-        dataProvenanceSummary: {
-          verifiedExternalFeedsConnected: false,
-          userUploadedObservationsCount: observations.length,
-          aiEstimatesCount: observations.filter((o) => !o.isDemonstrationFallback).length,
-          simulatedDemonstrationZonesCount: scoredZones.length,
-        },
-        whatIfSimulationParameters: simulation,
-        spatialTriageScores: scoredZones.map((z) => ({
-          id: z.id,
-          name: z.name,
-          coordinatesRef: { lat: z.lat, lng: z.lng },
-          computedScore: z.computedScore,
-          priorityTier: z.priorityTier,
-          accessibilityStatus: z.accessibilityStatus,
-          factorBreakdown: z.factorBreakdown,
-          prioritizationRationale: z.prioritizationRationale,
-          recommendedResponse: z.recommendedResponse,
-          provenance: z.provenance,
-        })),
-        imageryObservations: observations.map((o) => ({
-          id: o.id,
-          timestamp: o.timestamp,
-          locationName: o.locationName,
-          disasterType: o.disasterType,
-          imageModality: o.imageModality,
-          imageLabel: o.imageLabel,
-          observationNotes: o.observationNotes,
-          provenance: o.provenance,
-          isDemonstrationFallback: o.isDemonstrationFallback,
-          agent1VisionAssessment: o.agent1,
-          agent2Photogrammetry: o.agent2,
-        })),
-      },
-      null,
-      2
-    );
-  }, [scoredZones, observations, simulation]);
+  const jsonPayload = useMemo(
+    () => buildJsonExportPayload(scoredZones, observations, simulation),
+    [scoredZones, observations, simulation]
+  );
 
-  const csvPayload = useMemo(() => {
-    const header = [
-      'RecordType',
-      'NameOrLocation',
-      'Timestamp',
-      'DisasterOrTier',
-      'ComputedRiskScore',
-      'AccessibilityOrConfidence',
-      'Provenance',
-      'SummaryOrRationale',
-    ].join(',');
+  const csvPayload = useMemo(
+    () => buildCsvExportPayload(scoredZones, observations),
+    [scoredZones, observations]
+  );
 
-    const zoneRows = scoredZones.map((z) =>
-      [
-        'CORRIDOR_ZONE_TRIAGE',
-        z.name,
-        new Date().toISOString(),
-        z.priorityTier,
-        z.computedScore,
-        z.accessibilityStatus,
-        z.provenance,
-        z.prioritizationRationale,
-      ]
-        .map(csvEscape)
-        .join(',')
-    );
-
-    const obsRows = observations.map((o) =>
-      [
-        'IMAGERY_OBSERVATION',
-        o.locationName,
-        o.timestamp,
-        `${o.disasterType} (${o.imageModality})`,
-        o.agent1.severityEstimate,
-        o.agent1.confidenceLevel,
-        o.isDemonstrationFallback ? 'SIMULATED_DEMO_FALLBACK' : o.provenance,
-        o.agent1.visualSummary,
-      ]
-        .map(csvEscape)
-        .join(',')
-    );
-
-    return [header, ...zoneRows, ...obsRows].join('\n');
-  }, [scoredZones, observations]);
-
-  const geoJsonPayload = useMemo(() => {
-    const riverFeature = {
-      type: 'Feature',
-      properties: {
-        id: 'adyar-river-corridor',
-        name: 'Adyar River Flood Corridor (Approximate Alignment)',
-        featureType: 'corridor_centreline',
-        provenance: 'SIMULATED_DEMO',
-      },
-      geometry: {
-        type: 'LineString',
-        coordinates: ADYAR_RIVER_POLYLINE.map(([lat, lng]) => [lng, lat]),
-      },
-    };
-
-    const zonePointFeatures = scoredZones.map((z) => ({
-      type: 'Feature',
-      properties: {
-        id: z.id,
-        name: z.name,
-        corridorSegment: z.corridorSegment,
-        computedScore: z.computedScore,
-        priorityTier: z.priorityTier,
-        accessibilityStatus: z.accessibilityStatus,
-        provenance: z.provenance,
-        disclaimer: 'Simulated demonstration zone — not live flood telemetry.',
-      },
-      geometry: {
-        type: 'Point',
-        coordinates: [z.lng, z.lat],
-      },
-    }));
-
-    const riskPolygonFeatures = SIMULATED_RISK_POLYGONS.map((poly) => {
-      const zone = scoredZones.find((z) => z.id === poly.zoneId);
-      const ring = poly.coords.map(([lat, lng]) => [lng, lat]);
-      if (ring.length > 0) ring.push(ring[0]);
-      return {
-        type: 'Feature',
-        properties: {
-          id: poly.id,
-          name: poly.name,
-          computedScore: zone?.computedScore ?? null,
-          provenance: 'SIMULATED_DEMO',
-        },
-        geometry: {
-          type: 'Polygon',
-          coordinates: [ring],
-        },
-      };
-    });
-
-    const obsPointFeatures = observations
-      .filter(
-        (o) =>
-          o.agent2.estimatedLat !== null && o.agent2.estimatedLon !== null
-      )
-      .map((o) => ({
-        type: 'Feature',
-        properties: {
-          id: o.id,
-          locationName: o.locationName,
-          disasterType: o.disasterType,
-          severityEstimate: o.agent1.severityEstimate,
-          accuracyBanner: o.agent2.accuracyStatusBanner,
-          provenance: o.provenance,
-        },
-        geometry: {
-          type: 'Point',
-          coordinates: [o.agent2.estimatedLon!, o.agent2.estimatedLat!],
-        },
-      }));
-
-    return JSON.stringify(
-      {
-        type: 'FeatureCollection',
-        name: 'ADYARWATCH_Corridor_Export',
-        features: [
-          riverFeature,
-          ...zonePointFeatures,
-          ...riskPolygonFeatures,
-          ...obsPointFeatures,
-        ],
-      },
-      null,
-      2
-    );
-  }, [scoredZones, observations]);
+  const geoJsonPayload = useMemo(
+    () => buildGeoJsonExportPayload(scoredZones, observations),
+    [scoredZones, observations]
+  );
 
   const handleDownloadJson = () => {
     triggerFileDownload(
@@ -286,8 +113,12 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
       </div>
 
       {lastDownloaded && (
-        <div className="atlas-card p-3.5 border-[var(--verdigris)] flex items-center gap-2.5 text-xs">
-          <CheckCircle2 className="w-4 h-4 text-[var(--verdigris)] shrink-0" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="atlas-card p-3.5 border-[var(--verdigris)] flex items-center gap-2.5 text-xs"
+        >
+          <CheckCircle2 className="w-4 h-4 text-[var(--verdigris)] shrink-0" aria-hidden="true" />
           <span className="font-mono font-bold uppercase text-[var(--text-primary)]">
             STAMPED EXPORT COMPLETE · {lastDownloaded}
           </span>
@@ -300,7 +131,7 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
           <div className="space-y-2">
             <SheetCornerMarks sheetLabel="FORMAT 01 · JSON" />
             <div className="w-10 h-10 border-2 border-[var(--border-ink)] bg-[var(--turmeric)] text-[#1C1A17] flex items-center justify-center">
-              <FileJson className="w-5 h-5" />
+              <FileJson className="w-5 h-5" aria-hidden="true" />
             </div>
             <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
               Assessment Report (JSON)
@@ -314,7 +145,7 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
             onClick={handleDownloadJson}
             className="atlas-btn-primary w-full py-2.5 px-4 font-mono text-xs uppercase inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
           >
-            <FileDown className="w-4 h-4" />
+            <FileDown className="w-4 h-4" aria-hidden="true" />
             <span>Download JSON</span>
           </button>
         </div>
@@ -323,7 +154,7 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
           <div className="space-y-2">
             <SheetCornerMarks sheetLabel="FORMAT 02 · CSV" />
             <div className="w-10 h-10 border-2 border-[var(--border-ink)] bg-[var(--monsoon-indigo)] text-[var(--brand-contrast)] flex items-center justify-center">
-              <FileSpreadsheet className="w-5 h-5" />
+              <FileSpreadsheet className="w-5 h-5" aria-hidden="true" />
             </div>
             <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
               Observations Table (CSV)
@@ -337,7 +168,7 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
             onClick={handleDownloadCsv}
             className="atlas-btn-indigo w-full py-2.5 px-4 font-mono text-xs uppercase inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
           >
-            <FileDown className="w-4 h-4" />
+            <FileDown className="w-4 h-4" aria-hidden="true" />
             <span>Download CSV</span>
           </button>
         </div>
@@ -346,7 +177,7 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
           <div className="space-y-2">
             <SheetCornerMarks sheetLabel="FORMAT 03 · GEOJSON" />
             <div className="w-10 h-10 border-2 border-[var(--border-ink)] bg-[var(--verdigris)] text-[#FAF5EB] flex items-center justify-center">
-              <Globe className="w-5 h-5" />
+              <Globe className="w-5 h-5" aria-hidden="true" />
             </div>
             <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
               Map Features (GeoJSON)
@@ -360,7 +191,7 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
             onClick={handleDownloadGeoJson}
             className="atlas-btn-secondary w-full py-2.5 px-4 font-mono text-xs uppercase inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
           >
-            <FileDown className="w-4 h-4" />
+            <FileDown className="w-4 h-4" aria-hidden="true" />
             <span>Download GeoJSON</span>
           </button>
         </div>
@@ -369,7 +200,7 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
       {/* Four-Class Data Provenance Ledger */}
       <section className="atlas-card p-5 space-y-3">
         <h2 className="font-display text-lg font-bold text-[var(--text-primary)] flex items-center gap-2 border-b-2 border-[var(--border-ink)] pb-2.5">
-          <ShieldCheck className="w-5 h-5 text-[var(--verdigris)]" />
+          <ShieldCheck className="w-5 h-5 text-[var(--verdigris)]" aria-hidden="true" />
           Data Integrity &amp; Provenance Classification
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -406,12 +237,29 @@ export const ReportsExportsView: React.FC<ReportsExportsViewProps> = ({
           <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
             Export Payload Inspection
           </h2>
-          <div className="flex items-center gap-1.5">
-            {(['json', 'csv', 'geojson'] as const).map((tab) => (
+          <div role="tablist" aria-label="Export preview format" className="flex items-center gap-1.5">
+            {PREVIEW_TABS.map((tab, idx) => (
               <button
                 key={tab}
                 type="button"
+                role="tab"
+                aria-selected={previewTab === tab}
                 onClick={() => setPreviewTab(tab)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const nextIdx = (idx + 1) % PREVIEW_TABS.length;
+                    setPreviewTab(PREVIEW_TABS[nextIdx]);
+                    const tabs = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                    tabs?.[nextIdx]?.focus();
+                  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const prevIdx = (idx - 1 + PREVIEW_TABS.length) % PREVIEW_TABS.length;
+                    setPreviewTab(PREVIEW_TABS[prevIdx]);
+                    const tabs = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                    tabs?.[prevIdx]?.focus();
+                  }
+                }}
                 className={`px-3 py-1 border-2 border-[var(--border-ink)] font-mono text-[11px] uppercase cursor-pointer ${
                   previewTab === tab
                     ? 'bg-[var(--turmeric)] text-[#1C1A17] font-bold'

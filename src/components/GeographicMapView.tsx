@@ -321,16 +321,37 @@ export const GeographicMapView: React.FC<GeographicMapViewProps> = ({
 
       {/* Layer Controls & Map Mode Bar */}
       <div className="atlas-card-deep p-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div
+          role="tablist"
+          aria-label="Map layer filters"
+          className="flex flex-wrap items-center gap-1.5"
+        >
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-[var(--text-primary)] mr-2">
-            <Layers className="w-3.5 h-3.5 text-[var(--monsoon-indigo)]" />
+            <Layers className="w-3.5 h-3.5 text-[var(--monsoon-indigo)]" aria-hidden="true" />
             Layers:
           </span>
-          {filterButtons.map((btn) => (
+          {filterButtons.map((btn, idx) => (
             <button
               key={btn.id}
               type="button"
+              role="tab"
+              aria-selected={activeFilter === btn.id}
               onClick={() => setActiveFilter(btn.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  const next = filterButtons[(idx + 1) % filterButtons.length];
+                  setActiveFilter(next.id);
+                  const tabs = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                  tabs?.[(idx + 1) % filterButtons.length]?.focus();
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  const prevIdx = (idx - 1 + filterButtons.length) % filterButtons.length;
+                  setActiveFilter(filterButtons[prevIdx].id);
+                  const tabs = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                  tabs?.[prevIdx]?.focus();
+                }
+              }}
               className={`px-3 py-1.5 border-2 border-[var(--border-ink)] font-mono text-[11px] uppercase cursor-pointer whitespace-nowrap ${
                 activeFilter === btn.id
                   ? 'bg-[var(--turmeric)] text-[#1C1A17] font-bold shadow-[2px_2px_0_var(--shadow-ink)]'
@@ -342,9 +363,10 @@ export const GeographicMapView: React.FC<GeographicMapViewProps> = ({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5" role="group" aria-label="Map rendering mode">
           <button
             type="button"
+            aria-pressed={viewMode === 'leaflet'}
             onClick={() => setViewMode('leaflet')}
             className={`px-3 py-1.5 border-2 border-[var(--border-ink)] font-mono text-[11px] uppercase cursor-pointer whitespace-nowrap ${
               viewMode === 'leaflet'
@@ -356,6 +378,7 @@ export const GeographicMapView: React.FC<GeographicMapViewProps> = ({
           </button>
           <button
             type="button"
+            aria-pressed={viewMode === 'schematic'}
             onClick={() => setViewMode('schematic')}
             className={`px-3 py-1.5 border-2 border-[var(--border-ink)] font-mono text-[11px] uppercase cursor-pointer whitespace-nowrap ${
               viewMode === 'schematic'
@@ -369,7 +392,11 @@ export const GeographicMapView: React.FC<GeographicMapViewProps> = ({
       </div>
 
       {tileLoadError && viewMode === 'schematic' && (
-        <div className="atlas-card p-3 border-[var(--vermilion)] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div
+          role="status"
+          aria-live="polite"
+          className="atlas-card p-3 border-[var(--vermilion)] flex flex-wrap items-center justify-between gap-3 text-xs"
+        >
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-[var(--vermilion)] shrink-0" />
             <span>

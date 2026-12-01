@@ -32,6 +32,7 @@ import {
 
 interface DisasterAssessmentViewProps {
   latestObservation: ObservationRecord | null;
+  onAssessmentStart?: () => void;
   onAssessmentComplete: (record: ObservationRecord) => void;
   onNavigate: (section: NavSection) => void;
 }
@@ -48,6 +49,7 @@ const IMAGE_MODALITIES: ImageModality[] = ['Optical', 'SAR', 'UAV'];
 
 export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
   latestObservation,
+  onAssessmentStart,
   onAssessmentComplete,
   onNavigate,
 }) => {
@@ -98,13 +100,17 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    if (!file.type.startsWith('image/')) {
-      setErrorMsg('Please select a valid image file (JPEG, PNG, or WebP).');
+    if (
+      !['image/png', 'image/jpeg', 'image/webp'].includes(
+        file.type.toLowerCase()
+      )
+    ) {
+      setErrorMsg('Please select a valid JPEG, PNG, or WebP image file.');
       return;
     }
 
-    if (file.size > 15 * 1024 * 1024) {
-      setErrorMsg('Image exceeds 15 MB limit. Please upload a smaller image.');
+    if (file.size > 10 * 1024 * 1024) {
+      setErrorMsg('Image exceeds 10 MB limit. Please upload a smaller image.');
       return;
     }
 
@@ -167,7 +173,10 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
     setIsAnalyzing(true);
     setErrorMsg(null);
     setSuccessMsg(null);
+    onAssessmentStart?.();
 
+    const sanitizedLocation = locationName.replace(/[<>]/g, '').trim().slice(0, 100);
+    const sanitizedNotes = observationNotes.replace(/[<>]/g, '').trim().slice(0, 500);
     const agent2 = computeAgent2Photogrammetry(metadata);
 
     try {
@@ -179,8 +188,8 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
           mimeType: imageMimeType,
           disasterType,
           imageType: imageModality,
-          locationName,
-          observationNotes,
+          locationName: sanitizedLocation,
+          observationNotes: sanitizedNotes,
         }),
       });
 
@@ -206,24 +215,31 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
         setSuccessMsg(
           'Gemini Vision assessment recorded. Review structured estimates below or proceed to Step 03 AI Intelligence.'
         );
+      } else if (response.status >= 400 && response.status < 500) {
+        setErrorMsg(
+          payload.error || 'Upload validation failed. Check file format and size (max 10 MB).'
+        );
       } else {
         const reason =
+          payload.notice ||
           payload.error ||
           'Gemini AI service was unavailable for this request.';
-        const fallbackAgent1 = buildDemonstrationFallbackAssessment(
-          disasterType,
-          imageModality,
-          locationName
-        );
+        const fallbackAgent1 =
+          payload.assessment ||
+          buildDemonstrationFallbackAssessment(
+            disasterType,
+            imageModality,
+            sanitizedLocation
+          );
         const record: ObservationRecord = {
           id: `obs-${Date.now()}`,
-          timestamp: new Date().toISOString(),
-          locationName,
+          timestamp: payload.generatedAt || new Date().toISOString(),
+          locationName: sanitizedLocation,
           disasterType,
           imageModality,
           imageLabel: imageLabel || 'Uploaded imagery',
           imageDataUrl,
-          observationNotes,
+          observationNotes: sanitizedNotes,
           provenance: 'SIMULATED_DEMO',
           isDemonstrationFallback: true,
           fallbackReason: reason,
@@ -349,14 +365,18 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
                   Click to upload satellite or UAV imagery
                 </span>
                 <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
-                  PNG, JPEG, WebP · Max 15 MB
+                  PNG, JPEG, WebP · Max 10 MB
                 </span>
               </button>
             ) : (
               <div className="border-2 border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
                 <img
                   src={imageDataUrl}
-                  alt={imageLabel || 'Uploaded disaster imagery preview'}
+                  alt={
+                    imageLabel
+                      ? `Uploaded disaster imagery preview: ${imageLabel}`
+                      : 'Uploaded disaster imagery preview'
+                  }
                   referrerPolicy="no-referrer"
                   className="w-full h-52 object-cover border-b-2 border-[var(--border-ink)]"
                 />
@@ -378,15 +398,35 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
 
           {/* Disaster Type */}
           <div className="space-y-2">
-            <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
+            <label
+              id="disaster-type-label"
+              className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]"
+            >
               Disaster Type
             </label>
-            <div className="flex flex-wrap gap-1.5">
-              {DISASTER_TYPES.map((dt) => (
+            <div
+              role="radiogroup"
+              aria-labelledby="disaster-type-label"
+              className="flex flex-wrap gap-1.5"
+            >
+              {DISASTER_TYPES.map((dt, idx) => (
                 <button
                   key={dt}
                   type="button"
+                  role="radio"
+                  aria-checked={disasterType === dt}
                   onClick={() => setDisasterType(dt)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setDisasterType(DISASTER_TYPES[(idx + 1) % DISASTER_TYPES.length]);
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setDisasterType(
+                        DISASTER_TYPES[(idx - 1 + DISASTER_TYPES.length) % DISASTER_TYPES.length]
+                      );
+                    }
+                  }}
                   className={`px-3 py-1.5 border-2 border-[var(--border-ink)] font-mono text-xs uppercase cursor-pointer whitespace-nowrap ${
                     disasterType === dt
                       ? 'bg-[var(--monsoon-indigo)] text-[var(--brand-contrast)] font-bold'
@@ -401,15 +441,35 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
 
           {/* Image Modality */}
           <div className="space-y-2">
-            <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
+            <label
+              id="modality-label"
+              className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]"
+            >
               Imagery Modality
             </label>
-            <div className="grid grid-cols-3 gap-2">
-              {IMAGE_MODALITIES.map((mod) => (
+            <div
+              role="radiogroup"
+              aria-labelledby="modality-label"
+              className="grid grid-cols-3 gap-2"
+            >
+              {IMAGE_MODALITIES.map((mod, idx) => (
                 <button
                   key={mod}
                   type="button"
+                  role="radio"
+                  aria-checked={imageModality === mod}
                   onClick={() => setImageModality(mod)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setImageModality(IMAGE_MODALITIES[(idx + 1) % IMAGE_MODALITIES.length]);
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setImageModality(
+                        IMAGE_MODALITIES[(idx - 1 + IMAGE_MODALITIES.length) % IMAGE_MODALITIES.length]
+                      );
+                    }
+                  }}
                   className={`px-3 py-2 border-2 border-[var(--border-ink)] font-mono text-xs uppercase cursor-pointer ${
                     imageModality === mod
                       ? 'bg-[var(--verdigris)] text-[#FAF5EB] font-bold'
@@ -458,6 +518,7 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
               <textarea
                 id="observation-notes"
                 rows={3}
+                maxLength={500}
                 value={observationNotes}
                 onChange={(e) => setObservationNotes(e.target.value)}
                 placeholder="Note visible landmarks, roads, water margins, or capture context..."
@@ -559,10 +620,14 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
 
         {/* Right: Structured Assessment Slip */}
         <section className="xl:col-span-7 space-y-4">
-          {/* Stamped Paper Notification Slips */}
+          {/* Stamped Paper Notification Slips with aria-live */}
           {errorMsg && (
-            <div className="atlas-card p-4 bg-[var(--bg-surface)] border-[var(--vermilion)] flex items-start gap-3 text-xs">
-              <AlertCircle className="w-5 h-5 text-[var(--vermilion)] shrink-0 mt-0.5" />
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="atlas-card p-4 bg-[var(--bg-surface)] border-[var(--vermilion)] flex items-start gap-3 text-xs"
+            >
+              <AlertCircle className="w-5 h-5 text-[var(--vermilion)] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1">
                 <p className="font-mono font-bold uppercase text-[var(--vermilion)]">
                   STAMPED NOTICE · DEMONSTRATION ANALYSIS FALLBACK ACTIVE
@@ -573,8 +638,12 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
           )}
 
           {successMsg && (
-            <div className="atlas-card p-4 bg-[var(--bg-surface)] border-[var(--verdigris)] flex items-start gap-3 text-xs">
-              <CheckCircle2 className="w-5 h-5 text-[var(--verdigris)] shrink-0 mt-0.5" />
+            <div
+              role="status"
+              aria-live="polite"
+              className="atlas-card p-4 bg-[var(--bg-surface)] border-[var(--verdigris)] flex items-start gap-3 text-xs"
+            >
+              <CheckCircle2 className="w-5 h-5 text-[var(--verdigris)] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1">
                 <p className="font-mono font-bold uppercase text-[var(--verdigris)]">
                   SURVEY RECORDED · GEMINI VISION ESTIMATE
@@ -637,7 +706,7 @@ export const DisasterAssessmentView: React.FC<DisasterAssessmentViewProps> = ({
                   <div className="border-2 border-[var(--border-ink)] overflow-hidden mt-1.5">
                     <img
                       src={latestObservation.imageDataUrl}
-                      alt={latestObservation.imageLabel}
+                      alt={`Assessed disaster imagery for ${latestObservation.locationName}: ${latestObservation.imageLabel}`}
                       referrerPolicy="no-referrer"
                       className="w-full h-44 object-cover"
                     />

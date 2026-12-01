@@ -10,6 +10,7 @@ import {
   computeZoneRiskScores,
 } from './data/adyarCorridorData';
 import {
+  AgentPipelineState,
   NavSection,
   ObservationRecord,
   WhatIfSimulationState,
@@ -35,6 +36,11 @@ export default function App() {
     DEFAULT_SIMULATION_STATE
   );
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [agentPipeline, setAgentPipeline] = useState<AgentPipelineState>({
+    agent1: 'Idle',
+    agent2: 'Idle',
+    agent3: 'Complete',
+  });
 
   useEffect(() => {
     if (theme === 'night-watch') {
@@ -76,8 +82,21 @@ export default function App() {
     }
   };
 
+  const handleAssessmentStart = () => {
+    setAgentPipeline({
+      agent1: 'Running',
+      agent2: 'Running',
+      agent3: 'Running',
+    });
+  };
+
   const handleAssessmentComplete = (record: ObservationRecord) => {
     setObservations((prev) => [record, ...prev]);
+    setAgentPipeline({
+      agent1: 'Complete',
+      agent2: 'Complete',
+      agent3: 'Complete',
+    });
     markStepComplete(1);
     markStepComplete(2);
   };
@@ -110,6 +129,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen atlas-canvas-bg text-[var(--text-primary)] flex flex-col relative">
+      {/* Skip to main content accessibility link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 atlas-btn-primary px-3 py-2 font-mono text-xs uppercase"
+      >
+        Skip to content
+      </a>
+
       {/* Subtle Paper Grain Overlay */}
       <div
         aria-hidden="true"
@@ -137,7 +164,11 @@ export default function App() {
             onToggleTheme={toggleTheme}
           />
 
-          <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-20 lg:pb-10 overflow-y-auto">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-20 lg:pb-10 overflow-y-auto focus:outline-hidden"
+          >
             <div className="max-w-[1360px] mx-auto space-y-5">
               {/* Survey Route Workflow Progress Indicator */}
               <WorkflowStationBar
@@ -152,6 +183,7 @@ export default function App() {
                   observations={observations}
                   geminiConfigured={geminiConfigured}
                   simulation={simulation}
+                  agentPipeline={agentPipeline}
                   onNavigate={handleNavigate}
                 />
               )}
@@ -159,6 +191,7 @@ export default function App() {
               {activeSection === 'assessment' && (
                 <DisasterAssessmentView
                   latestObservation={latestObservation}
+                  onAssessmentStart={handleAssessmentStart}
                   onAssessmentComplete={handleAssessmentComplete}
                   onNavigate={handleNavigate}
                 />
@@ -168,6 +201,7 @@ export default function App() {
                 <AiIntelligenceView
                   latestObservation={latestObservation}
                   scoredZones={scoredZones}
+                  agentPipeline={agentPipeline}
                   onNavigate={handleNavigate}
                 />
               )}

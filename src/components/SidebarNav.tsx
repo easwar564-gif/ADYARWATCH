@@ -89,6 +89,30 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
   const mobilePrimary: NavSection[] = ['command', 'assessment', 'map', 'rescue'];
 
+  const handleRailKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      nextIndex = (index + 1) % RAIL_ITEMS.length;
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + RAIL_ITEMS.length) % RAIL_ITEMS.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = RAIL_ITEMS.length - 1;
+    }
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const target = RAIL_ITEMS[nextIndex];
+      onSelectSection(target.id);
+      const container = e.currentTarget.closest('nav');
+      const buttons = container?.querySelectorAll<HTMLButtonElement>('button[data-rail-item]');
+      buttons?.[nextIndex]?.focus();
+    }
+  };
+
   return (
     <>
       {/* Desktop Slim Vertical Rail with Rotated 90deg Mono Labels + Tide-Gauge Ruler */}
@@ -108,15 +132,20 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           />
         </div>
 
-        <nav className="flex flex-col items-center gap-2 w-full pl-2 pr-1">
-          {RAIL_ITEMS.map((item) => {
+        <nav
+          aria-label="Atlas stations"
+          className="flex flex-col items-center gap-2 w-full pl-2 pr-1"
+        >
+          {RAIL_ITEMS.map((item, idx) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
+                data-rail-item={item.id}
                 onClick={() => onSelectSection(item.id)}
+                onKeyDown={(e) => handleRailKeyDown(e, idx)}
                 title={`${item.index} ${item.fullLabel}`}
                 aria-label={`${item.index} ${item.fullLabel}`}
                 aria-current={isActive ? 'page' : undefined}
@@ -129,7 +158,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 <span className="font-mono text-[9px] font-bold leading-none">
                   {item.index}
                 </span>
-                <Icon className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+                <Icon className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                 <span className="rail-label-vertical font-mono text-[9px] font-bold uppercase tracking-[0.14em] leading-none py-0.5 whitespace-nowrap">
                   {item.shortLabel}
                 </span>
