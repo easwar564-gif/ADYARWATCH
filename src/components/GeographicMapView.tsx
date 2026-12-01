@@ -56,7 +56,7 @@ export const GeographicMapView: React.FC<GeographicMapViewProps> = ({
     () => scoredZones[0] ?? null
   );
 
-  // Initialize Leaflet map with warm muted Positron tiles (filtered via .atlas-map-tiles)
+  // Initialize Leaflet map with warm sepia-filtered OpenStreetMap tiles (via .atlas-map-tiles)
   useEffect(() => {
     if (viewMode !== 'leaflet') {
       if (leafletMapRef.current) {
@@ -76,10 +76,9 @@ export const GeographicMapView: React.FC<GeographicMapViewProps> = ({
     });
 
     const tileLayer = L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19,
       }
     );
@@ -89,6 +88,7 @@ export const GeographicMapView: React.FC<GeographicMapViewProps> = ({
       failedTiles += 1;
       if (failedTiles >= 4) {
         setTileLoadError(true);
+        setViewMode('schematic');
       }
     });
 
@@ -368,20 +368,23 @@ export const GeographicMapView: React.FC<GeographicMapViewProps> = ({
         </div>
       </div>
 
-      {tileLoadError && viewMode === 'leaflet' && (
+      {tileLoadError && viewMode === 'schematic' && (
         <div className="atlas-card p-3 border-[var(--vermilion)] flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-[var(--vermilion)] shrink-0" />
             <span>
-              External basemap tiles failed to load. Switch to the built-in Survey Sheet Fallback for crisp vector rendering.
+              OpenStreetMap tiles could not load in this environment. Switched automatically to the offline Survey Sheet Fallback.
             </span>
           </div>
           <button
             type="button"
-            onClick={() => setViewMode('schematic')}
-            className="atlas-btn-primary px-3 py-1 font-mono text-[11px] uppercase cursor-pointer"
+            onClick={() => {
+              setTileLoadError(false);
+              setViewMode('leaflet');
+            }}
+            className="atlas-btn-secondary px-3 py-1 font-mono text-[11px] uppercase cursor-pointer"
           >
-            Open Survey Fallback
+            Retry Tile Atlas
           </button>
         </div>
       )}
