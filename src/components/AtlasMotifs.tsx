@@ -117,7 +117,7 @@ export const SheetCornerMarks: React.FC<{ sheetLabel?: string }> = ({
       aria-hidden="true"
       className="pointer-events-none absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b-2 border-r-2 border-[var(--border-ink)] opacity-45"
     />
-    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-secondary)] block mb-1.5">
+    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)] block mb-1.5">
       + {sheetLabel}
     </span>
   </>
@@ -148,7 +148,7 @@ export const KolamDivider: React.FC<{ label?: string }> = ({ label }) => (
       />
     </svg>
     {label && (
-      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-secondary)] whitespace-nowrap">
+      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)] whitespace-nowrap">
         {label}
       </span>
     )}
@@ -242,7 +242,7 @@ export const ProvenanceTag: React.FC<{ provenance: DataProvenance; labelOverride
   > = {
     VERIFIED_EXTERNAL: {
       label: 'VERIFIED EXTERNAL',
-      bg: '#2F8F83',
+      bg: '#1B5E56',
       fg: '#FAF5EB',
       code: '01',
     },
@@ -270,7 +270,7 @@ export const ProvenanceTag: React.FC<{ provenance: DataProvenance; labelOverride
   return (
     <span
       style={{ backgroundColor: c.bg, color: c.fg }}
-      className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-[var(--border-ink)] rounded-[2px] font-mono text-[10px] font-bold uppercase tracking-[0.06em] whitespace-nowrap shrink-0"
+      className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-[var(--border-ink)] rounded-[2px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] whitespace-nowrap shrink-0"
     >
       <span>[{c.code}]</span>
       <span>{labelOverride ?? c.label}</span>
@@ -326,7 +326,7 @@ export const RiskScoreSwatch: React.FC<{ score: number }> = ({ score }) => {
       <span className="font-mono text-xs font-bold tabular-nums text-[var(--text-primary)]">
         {score}/100
       </span>
-      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+      <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
         {rs.label}
       </span>
     </span>

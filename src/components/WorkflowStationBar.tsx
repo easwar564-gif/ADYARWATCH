@@ -28,7 +28,7 @@ export const WorkflowStationBar: React.FC<WorkflowStationBarProps> = ({
       className="atlas-card-flat px-3 sm:px-4 py-2.5 bg-[var(--bg-surface)] overflow-x-auto"
     >
       <div className="flex items-center justify-between min-w-[640px] gap-2">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-secondary)] shrink-0 pr-2">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-secondary)] shrink-0 pr-2">
           Traverse Line
         </span>
 
@@ -44,18 +44,18 @@ export const WorkflowStationBar: React.FC<WorkflowStationBarProps> = ({
                   className="inline-flex items-center gap-1.5 group cursor-pointer shrink-0"
                 >
                   <span
-                    className={`w-6 h-6 border-2 border-[var(--border-ink)] rounded-full flex items-center justify-center font-mono text-[10px] font-bold transition-colors ${
+                    className={`w-6 h-6 border-2 border-[var(--border-ink)] rounded-full flex items-center justify-center font-mono text-[11px] font-bold transition-colors ${
                       isDone
-                        ? 'bg-[var(--verdigris)] text-[#FAF5EB]'
+                        ? 'bg-[#1B5E56] text-[#FAF5EB]'
                         : isCurrent
                           ? 'bg-[var(--turmeric)] text-[#1C1A17]'
                           : 'bg-[var(--bg-surface-deep)] text-[var(--text-primary)] group-hover:bg-[var(--sand)]'
                     }`}
                   >
-                    {isDone ? <Check className="w-3 h-3" strokeWidth={2.5} /> : `0${st.step}`}
+                    {isDone ? <Check className="w-3 h-3" strokeWidth={2.5} aria-hidden="true" /> : `0${st.step}`}
                   </span>
                   <span
-                    className={`font-mono text-[10px] uppercase tracking-wider whitespace-nowrap ${
+                    className={`font-mono text-[11px] uppercase tracking-wider whitespace-nowrap ${
                       isCurrent
                         ? 'font-bold text-[var(--text-primary)] underline decoration-2 underline-offset-4'
                         : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'

@@ -120,6 +120,7 @@ export interface ScoredZone extends CorridorStudyZone {
     effectiveExposure: number;
     effectiveVulnerability: number;
     effectiveAccessibility: number;
+    rainfallHazardBonus: number;
   };
   prioritizationRationale: string;
 }

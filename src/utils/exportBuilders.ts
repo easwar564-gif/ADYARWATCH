@@ -16,6 +16,9 @@ function csvEscape(val: string | number | boolean): string {
   return s;
 }
 
+/**
+ * Serializes scored corridor zones, session observations, and disclaimers as pretty JSON.
+ */
 export function buildJsonExportPayload(
   scoredZones: ScoredZone[],
   observations: ObservationRecord[],
@@ -71,6 +74,9 @@ export function buildJsonExportPayload(
   );
 }
 
+/**
+ * Serializes corridor triage scores and observations as an RFC-4180 compatible CSV string.
+ */
 export function buildCsvExportPayload(
   scoredZones: ScoredZone[],
   observations: ObservationRecord[],
@@ -125,6 +131,9 @@ export function buildCsvExportPayload(
   return [header, ...zoneRows, ...obsRows].join('\n');
 }
 
+/**
+ * Serializes corridor centreline, study points, simulated flood polygons, and geocoded observations as RFC-7946 GeoJSON.
+ */
 export function buildGeoJsonExportPayload(
   scoredZones: ScoredZone[],
   observations: ObservationRecord[]

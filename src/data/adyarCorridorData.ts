@@ -342,19 +342,56 @@ export const ROAD_GRAPH_EDGES: RoadGraphEdge[] = [
   { id: 'edge-adyar-relief', from: 'node-adyar', to: 'node-relief-anna', roadName: 'LB Road – Sardar Patel Corridor', distanceKm: 4.2, isBridgeOrCauseway: false },
 ];
 
+export const RISK_WEIGHT_HAZARD = 0.35;
+export const RISK_WEIGHT_EXPOSURE = 0.25;
+export const RISK_WEIGHT_VULNERABILITY = 0.25;
+export const RISK_WEIGHT_ACCESSIBILITY = 0.15;
+export const EXPOSURE_SEVERITY_FACTOR = 0.35;
+export const BLOCKAGE_PENALTY_MAX = 38;
+export const RAINFALL_MODIFIER_PER_MM = 0.5;
+export const MAX_RAINFALL_HAZARD_BONUS = 15;
+
+export const PRIORITY_IMMEDIATE_THRESHOLD = 82;
+export const PRIORITY_URGENT_THRESHOLD = 70;
+export const PRIORITY_ELEVATED_THRESHOLD = 55;
+export const RESTRICTED_ACCESS_THRESHOLD = 70;
+
+const MAX_LATITUDE_DEG = 90;
+const MAX_LONGITUDE_DEG = 180;
+const MAX_OBLIQUE_PITCH_DEG = 85;
+const MIN_GCP_FOR_PROJECTION = 3;
+const MIN_UNSURVEYED_ERROR_M = 12;
+const DEFAULT_GSD_FALLBACK_CM = 5;
+const GSD_ERROR_MULTIPLIER = 2.5;
+const NADIR_ERROR_FACTOR = 0.15;
+const CM_PER_METER = 100;
+
 export const DEFAULT_SIMULATION_STATE: WhatIfSimulationState = {
   floodSeverityDelta: 0,
   vulnerabilityMultiplier: 1.0,
   blockedRoadIds: [],
 };
 
-// Transparent deterministic multi-factor risk scoring engine
-// Weights: Hazard 35% + Exposure 25% + Infrastructure Vulnerability 25% + Accessibility Constraint 15%
+/**
+ * Computes deterministic, weighted multi-factor risk scores and priority tiers
+ * across corridor study zones, optionally incorporating verified external rainfall (mm).
+ */
 export function computeZoneRiskScores(
   zones: CorridorStudyZone[],
-  sim: WhatIfSimulationState
+  sim: WhatIfSimulationState,
+  livePrecipitationMm: number | null = null
 ): ScoredZone[] {
   const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+
+  const rainfallHazardBonus =
+    livePrecipitationMm !== null &&
+    Number.isFinite(livePrecipitationMm) &&
+    livePrecipitationMm > 0
+      ? Math.min(
+          MAX_RAINFALL_HAZARD_BONUS,
+          Math.round(livePrecipitationMm * RAINFALL_MODIFIER_PER_MM)
+        )
+      : 0;
 
   const scored = zones.map((zone) => {
     const blockedCount = zone.adjacentRoadIds.filter((id) =>
@@ -363,39 +400,45 @@ export function computeZoneRiskScores(
     const totalAdj = Math.max(1, zone.adjacentRoadIds.length);
     const blockageRatio = blockedCount / totalAdj;
 
-    const effectiveHazard = clamp(zone.baselineFactors.hazardSeverity + sim.floodSeverityDelta);
+    const effectiveHazard = clamp(
+      zone.baselineFactors.hazardSeverity + sim.floodSeverityDelta + rainfallHazardBonus
+    );
     const effectiveExposure = clamp(
-      zone.baselineFactors.potentialExposure + sim.floodSeverityDelta * 0.35
+      zone.baselineFactors.potentialExposure + sim.floodSeverityDelta * EXPOSURE_SEVERITY_FACTOR
     );
     const effectiveVulnerability = clamp(
       zone.baselineFactors.infrastructureVulnerability * sim.vulnerabilityMultiplier
     );
     const effectiveAccessibility = clamp(
-      zone.baselineFactors.accessibilityConstraint + blockageRatio * 38
+      zone.baselineFactors.accessibilityConstraint + blockageRatio * BLOCKAGE_PENALTY_MAX
     );
 
-    const hazardWeighted = Number((effectiveHazard * 0.35).toFixed(1));
-    const exposureWeighted = Number((effectiveExposure * 0.25).toFixed(1));
-    const vulnerabilityWeighted = Number((effectiveVulnerability * 0.25).toFixed(1));
-    const accessibilityWeighted = Number((effectiveAccessibility * 0.15).toFixed(1));
+    const hazardWeighted = Number((effectiveHazard * RISK_WEIGHT_HAZARD).toFixed(1));
+    const exposureWeighted = Number((effectiveExposure * RISK_WEIGHT_EXPOSURE).toFixed(1));
+    const vulnerabilityWeighted = Number(
+      (effectiveVulnerability * RISK_WEIGHT_VULNERABILITY).toFixed(1)
+    );
+    const accessibilityWeighted = Number(
+      (effectiveAccessibility * RISK_WEIGHT_ACCESSIBILITY).toFixed(1)
+    );
 
     const computedScore = Math.round(
       hazardWeighted + exposureWeighted + vulnerabilityWeighted + accessibilityWeighted
     );
 
     let priorityTier: ScoredZone['priorityTier'] = 'Priority 4 — Monitor';
-    if (computedScore >= 82) {
+    if (computedScore >= PRIORITY_IMMEDIATE_THRESHOLD) {
       priorityTier = 'Priority 1 — Immediate';
-    } else if (computedScore >= 70) {
+    } else if (computedScore >= PRIORITY_URGENT_THRESHOLD) {
       priorityTier = 'Priority 2 — Urgent';
-    } else if (computedScore >= 55) {
+    } else if (computedScore >= PRIORITY_ELEVATED_THRESHOLD) {
       priorityTier = 'Priority 3 — Elevated';
     }
 
     let accessibilityStatus: ScoredZone['accessibilityStatus'] = 'Accessible (Demo Graph)';
     if (blockedCount >= totalAdj) {
       accessibilityStatus = 'Cut Off / Blocked (Simulated)';
-    } else if (blockedCount > 0 || effectiveAccessibility >= 70) {
+    } else if (blockedCount > 0 || effectiveAccessibility >= RESTRICTED_ACCESS_THRESHOLD) {
       accessibilityStatus = 'Partially Restricted (Demo)';
     }
 
@@ -405,6 +448,11 @@ export function computeZoneRiskScores(
       `Infra Vulnerability (${effectiveVulnerability}/100 × 25%)`,
       `Access Constraint (${effectiveAccessibility}/100 × 15%)`,
     ];
+    if (rainfallHazardBonus > 0 && livePrecipitationMm !== null) {
+      rationaleParts.push(
+        `+${rainfallHazardBonus} pts hazard modifier from verified Open-Meteo rainfall (${livePrecipitationMm} mm)`
+      );
+    }
     if (blockedCount > 0) {
       rationaleParts.push(
         `${blockedCount}/${totalAdj} adjacent demo road links simulated as blocked`
@@ -425,6 +473,7 @@ export function computeZoneRiskScores(
         effectiveExposure,
         effectiveVulnerability,
         effectiveAccessibility,
+        rainfallHazardBonus,
       },
       prioritizationRationale: `Score ${computedScore}/100 derived from ${rationaleParts.join('; ')}.`,
     };
@@ -433,7 +482,10 @@ export function computeZoneRiskScores(
   return scored.sort((a, b) => b.computedScore - a.computedScore);
 }
 
-// Dijkstra shortest-path algorithm on the demonstration Adyar road graph
+/**
+ * Computes the deterministic shortest path on the demonstration Adyar road graph
+ * while respecting any simulated road segment blockages.
+ */
 export function runDijkstraRoute(
   startNodeId: string,
   endNodeId: string,
@@ -484,7 +536,7 @@ export function runDijkstraRoute(
     }
   }
 
-  if (dist[endNodeId] === Infinity) {
+  if (!Number.isFinite(dist[endNodeId])) {
     return {
       reachable: false,
       pathNodeIds: [],
@@ -529,8 +581,11 @@ export function runDijkstraRoute(
   };
 }
 
-// Agent 2: Photogrammetry & Geolocation Calculator
-// Strictly enforces positional uncertainty rules (never claims <= 10m accuracy without GCP/reference validation)
+/**
+ * Agent 02 photogrammetry & geolocation projection calculator.
+ * Enforces positional uncertainty guardrails and never claims <= 10 m validated accuracy
+ * without external GCP/reference RMSE verification.
+ */
 export function computeAgent2Photogrammetry(
   meta: CameraGpsMetadata
 ): Agent2PhotogrammetryResult {
@@ -541,9 +596,19 @@ export function computeAgent2Photogrammetry(
   const focal = parseFloat(meta.focalLengthMm);
   const sensorW = parseFloat(meta.sensorWidthMm);
 
-  const hasValidGps = meta.hasGps && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+  const hasValidGps =
+    meta.hasGps &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lon) &&
+    Math.abs(lat) <= MAX_LATITUDE_DEG &&
+    Math.abs(lon) <= MAX_LONGITUDE_DEG;
   const hasAltitude = Number.isFinite(alt) && alt > 0;
-  const hasOptics = Number.isFinite(focal) && focal > 0 && Number.isFinite(sensorW) && sensorW > 0 && meta.imageWidthPx > 0;
+  const hasOptics =
+    Number.isFinite(focal) &&
+    focal > 0 &&
+    Number.isFinite(sensorW) &&
+    sensorW > 0 &&
+    meta.imageWidthPx > 0;
 
   let gsdCmPerPixel: number | null = null;
   let groundSwathWidthM: number | null = null;
@@ -551,11 +616,13 @@ export function computeAgent2Photogrammetry(
   let nadirOffsetEstimateM: number | null = null;
 
   if (hasAltitude && hasOptics) {
-    const pitchRad = Number.isFinite(pitch) ? (Math.min(85, Math.abs(pitch)) * Math.PI) / 180 : 0;
+    const pitchRad = Number.isFinite(pitch)
+      ? (Math.min(MAX_OBLIQUE_PITCH_DEG, Math.abs(pitch)) * Math.PI) / 180
+      : 0;
     const slantRange = alt / Math.cos(pitchRad);
     // GSD (m/px) = (SlantRange * sensorWidthMm) / (focalLengthMm * imageWidthPx)
     const gsdM = (slantRange * sensorW) / (focal * meta.imageWidthPx);
-    gsdCmPerPixel = Number((gsdM * 100).toFixed(2));
+    gsdCmPerPixel = Number((gsdM * CM_PER_METER).toFixed(2));
     groundSwathWidthM = Number((gsdM * meta.imageWidthPx).toFixed(1));
     groundSwathHeightM = Number((gsdM * meta.imageHeightPx).toFixed(1));
     if (Number.isFinite(pitch) && Math.abs(pitch) > 0) {
@@ -565,19 +632,29 @@ export function computeAgent2Photogrammetry(
     }
   }
 
-  // Strict accuracy validation gate
-  const hasSufficientReference = meta.referenceDatumAvailable && meta.gcpCount >= 3 && hasValidGps && hasAltitude && hasOptics;
+  const hasSufficientReference =
+    meta.referenceDatumAvailable &&
+    meta.gcpCount >= MIN_GCP_FOR_PROJECTION &&
+    hasValidGps &&
+    hasAltitude &&
+    hasOptics;
 
   let accuracyStatusBanner = 'REFERENCE DATA REQUIRED — ACCURACY NOT VALIDATED';
   let positionalUncertaintyLabel = 'Unvalidated (No ground control / reference survey)';
 
   if (hasSufficientReference) {
-    // Even with GCPs in a browser calculator, report a realistic conservative uncertainty >10m unless differential survey RMSE is computed externally
-    const estimatedHorizontalErrorM = Math.max(12, Math.round((gsdCmPerPixel ?? 5) * 2.5 + (nadirOffsetEstimateM ?? 0) * 0.15));
+    const estimatedHorizontalErrorM = Math.max(
+      MIN_UNSURVEYED_ERROR_M,
+      Math.round(
+        (gsdCmPerPixel ?? DEFAULT_GSD_FALLBACK_CM) * GSD_ERROR_MULTIPLIER +
+          (nadirOffsetEstimateM ?? 0) * NADIR_ERROR_FACTOR
+      )
+    );
     accuracyStatusBanner = `APPROXIMATE PROJECTION (±${estimatedHorizontalErrorM}m Unsurveyed Estimate)`;
     positionalUncertaintyLabel = `±${estimatedHorizontalErrorM}m estimated horizontal uncertainty (requires field RMSE check)`;
   } else if (hasValidGps) {
-    positionalUncertaintyLabel = 'Unvalidated single-frame sensor GPS only (typical uncorrected drift ±15m–50m+ depending on terrain & tilt)';
+    positionalUncertaintyLabel =
+      'Unvalidated single-frame sensor GPS only (typical uncorrected drift ±15m–50m+ depending on terrain & tilt)';
   }
 
   const explanationParts: string[] = [];
@@ -601,7 +678,7 @@ export function computeAgent2Photogrammetry(
     );
   }
 
-  if (!meta.referenceDatumAvailable || meta.gcpCount < 3) {
+  if (!meta.referenceDatumAvailable || meta.gcpCount < MIN_GCP_FOR_PROJECTION) {
     explanationParts.push(
       'Fewer than 3 Ground Control Points (GCPs) or missing DEM/reference orthomosaic — positional accuracy is NOT validated.'
     );

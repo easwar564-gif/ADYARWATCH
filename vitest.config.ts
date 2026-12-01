@@ -14,5 +14,11 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/__tests__/setup.ts'],
     include: ['src/__tests__/**/*.test.{ts,tsx}'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'lcov', 'json-summary'],
+      include: ['server.ts', 'src/**/*.{ts,tsx}'],
+      exclude: ['src/__tests__/**', 'src/main.tsx', 'src/types/**'],
+    },
   },
 });

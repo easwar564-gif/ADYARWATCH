@@ -63,7 +63,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 DEMONSTRATION MODE
               </span>
             </div>
-            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[var(--text-secondary)] mt-1 truncate">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-secondary)] mt-1 truncate">
               Adyar River Flood Corridor · Chennai · Survey Sheet 66 C/12
             </p>
           </div>
@@ -104,7 +104,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             className="hidden sm:flex items-center gap-2 px-2 py-1 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]"
             title={`Simulated corridor tide-severity index: ${tidePercent}%`}
           >
-            <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-secondary)]">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
               Tide Gauge
             </span>
             <div className="w-16 h-2.5 border border-[var(--border-ink)] bg-[var(--bg-surface)] relative overflow-hidden">
@@ -127,7 +127,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 </svg>
               </div>
             </div>
-            <span className="font-mono text-[10px] font-bold tabular-nums text-[var(--text-primary)]">
+            <span className="font-mono text-[11px] font-bold tabular-nums text-[var(--text-primary)]">
               {floodSeverityDelta > 0 ? `+${floodSeverityDelta}` : floodSeverityDelta}
             </span>
           </div>
@@ -168,7 +168,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
       {/* Scrolling Data-Integrity & Simulation Ticker */}
       <div className="border-t border-[var(--border-ink)] bg-[var(--monsoon-indigo)] text-[var(--brand-contrast)] overflow-hidden py-1">
-        <div className="atlas-ticker-track font-mono text-[10px] uppercase tracking-[0.14em] whitespace-nowrap">
+        <div className="atlas-ticker-track font-mono text-[11px] uppercase tracking-[0.14em] whitespace-nowrap">
           <span className="px-4">{tickerText}</span>
           <span className="px-4" aria-hidden="true">{tickerText}</span>
         </div>

@@ -27,6 +27,7 @@
   --brand-contrast: #FAF5EB;
   --alert-text: #9E210F;
   --safe-text: #1B5E56;
+  --clay-text: #8C432B;
   --contour-stroke: rgba(28, 26, 23, 0.08);
   --grain-opacity: 0.035;
 
@@ -61,6 +62,7 @@
   --brand-contrast: #1A1020;
   --alert-text: #FF8773;
   --safe-text: #62D4C5;
+  --clay-text: #E39C84;
   --contour-stroke: rgba(243, 235, 221, 0.07);
   --grain-opacity: 0.04;
 }
@@ -326,7 +328,7 @@
   border-top: 1px solid var(--border-ink);
   border-left: 1px solid var(--border-ink);
   font-family: var(--font-mono);
-  font-size: 9px !important;
+  font-size: 11px !important;
 }
 
 .leaflet-control-attribution a {

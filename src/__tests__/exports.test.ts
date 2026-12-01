@@ -47,20 +47,51 @@ const sampleObservation: ObservationRecord = {
   }),
 };
 
+const aiEstimateObservationNoGps: ObservationRecord = {
+  ...sampleObservation,
+  id: 'obs-test-2',
+  locationName: 'Kotturpuram, "South" Ward\nSector',
+  provenance: 'AI_ESTIMATE',
+  isDemonstrationFallback: false,
+  agent1: {
+    ...sampleObservation.agent1,
+    visualSummary: 'Standing water, "debris" noted\non service lane',
+  },
+  agent2: computeAgent2Photogrammetry({
+    hasGps: false,
+    latitude: '',
+    longitude: '',
+    altitudeMeters: '120',
+    pitchDegrees: '0',
+    rollDegrees: '0',
+    yawDegrees: '0',
+    focalLengthMm: '8.8',
+    sensorWidthMm: '13.2',
+    imageWidthPx: 4000,
+    imageHeightPx: 3000,
+    gcpCount: 0,
+    referenceDatumAvailable: false,
+  }),
+};
+
 describe('Report Export Builders (JSON, CSV, GeoJSON)', () => {
-  it('generates JSON export with provenance and simulation disclaimers', () => {
+  it('generates JSON export with provenance, counts, and simulation disclaimers', () => {
     const jsonStr = buildJsonExportPayload(
       scoredZones,
-      [sampleObservation],
-      DEFAULT_SIMULATION_STATE
+      [sampleObservation, aiEstimateObservationNoGps],
+      DEFAULT_SIMULATION_STATE,
+      '2026-11-30T12:00:00.000Z'
     );
     const parsed = JSON.parse(jsonStr);
 
+    expect(parsed.exportedAt).toBe('2026-11-30T12:00:00.000Z');
     expect(parsed.provenance).toBeDefined();
     expect(Array.isArray(parsed.disclaimers)).toBe(true);
     expect(parsed.disclaimers.join(' ')).toMatch(/simulated demonstration/i);
     expect(parsed.spatialTriageScores).toHaveLength(7);
-    expect(parsed.imageryObservations).toHaveLength(1);
+    expect(parsed.imageryObservations).toHaveLength(2);
+    expect(parsed.dataProvenanceSummary.userUploadedObservationsCount).toBe(2);
+    expect(parsed.dataProvenanceSummary.aiEstimatesCount).toBe(1);
     expect(parsed.spatialTriageScores[0].provenance).toBe('SIMULATED_DEMO');
   });
 
@@ -75,6 +106,13 @@ describe('Report Export Builders (JSON, CSV, GeoJSON)', () => {
     expect(csvStr).toContain('SIMULATED DEMONSTRATION DATA');
   });
 
+  it('properly RFC-4180 escapes commas, quotes, and newlines in CSV output and handles AI observations', () => {
+    const csvStr = buildCsvExportPayload(scoredZones, [aiEstimateObservationNoGps]);
+    expect(csvStr).toContain('"Kotturpuram, ""South"" Ward\nSector"');
+    expect(csvStr).toContain('"Standing water, ""debris"" noted\non service lane"');
+    expect(csvStr).toContain('AI VISUAL ESTIMATE — REQUIRES FIELD VERIFICATION');
+  });
+
   it('generates a valid GeoJSON FeatureCollection with provenance and disclaimers', () => {
     const geoStr = buildGeoJsonExportPayload(scoredZones, [sampleObservation]);
     const geo = JSON.parse(geoStr);
@@ -83,7 +121,6 @@ describe('Report Export Builders (JSON, CSV, GeoJSON)', () => {
     expect(geo.provenance).toBeDefined();
     expect(geo.disclaimer).toMatch(/simulated demonstration/i);
     expect(Array.isArray(geo.features)).toBe(true);
-    // 1 river LineString + 7 station Points + 7 risk Polygons + 1 geocoded observation Point = 16
     expect(geo.features.length).toBe(16);
 
     for (const feature of geo.features) {
@@ -98,6 +135,13 @@ describe('Report Export Builders (JSON, CSV, GeoJSON)', () => {
       (f: { geometry: { type: string } }) => f.geometry.type === 'Polygon'
     );
     const ring = polygon.geometry.coordinates[0];
-    expect(ring[0]).toEqual(ring[ring.length - 1]); // Closed linear ring
+    expect(ring[0]).toEqual(ring[ring.length - 1]);
+  });
+
+  it('omits observations lacking GPS telemetry from GeoJSON Point features', () => {
+    const geoStr = buildGeoJsonExportPayload(scoredZones, [aiEstimateObservationNoGps]);
+    const geo = JSON.parse(geoStr);
+    // 1 river LineString + 7 station Points + 7 risk Polygons + 0 geocoded observation Points = 15
+    expect(geo.features.length).toBe(15);
   });
 });

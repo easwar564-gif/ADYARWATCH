@@ -98,7 +98,7 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
           <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
             Agentic Workflow Pipeline — Live Execution State
           </span>
-          <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+          <span className="font-mono text-[11px] uppercase text-[var(--text-secondary)]">
             3 Modular Agents (No ADK Claimed)
           </span>
         </div>
@@ -106,10 +106,10 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div className="atlas-card-flat bg-[var(--bg-surface)] p-3 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-bold uppercase text-[var(--monsoon-indigo)]">
+              <span className="font-mono text-[11px] font-bold uppercase text-[var(--monsoon-indigo)]">
                 AGENT 01 · VISION
               </span>
-              <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
+              <span className="font-mono text-[11px] font-bold uppercase px-2 py-0.5 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
                 Status: {agentPipeline.agent1}
               </span>
             </div>
@@ -126,10 +126,10 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
 
           <div className="atlas-card-flat bg-[var(--bg-surface)] p-3 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-bold uppercase text-[var(--verdigris)]">
+              <span className="font-mono text-[11px] font-bold uppercase text-[var(--safe-text)]">
                 AGENT 02 · GEOLOCATION
               </span>
-              <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
+              <span className="font-mono text-[11px] font-bold uppercase px-2 py-0.5 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
                 Status: {agentPipeline.agent2}
               </span>
             </div>
@@ -146,10 +146,10 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
 
           <div className="atlas-card-flat bg-[var(--bg-surface)] p-3 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-bold uppercase text-[var(--vermilion)]">
+              <span className="font-mono text-[11px] font-bold uppercase text-[var(--alert-text)]">
                 AGENT 03 · SPATIAL TRIAGE
               </span>
-              <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
+              <span className="font-mono text-[11px] font-bold uppercase px-2 py-0.5 border border-[var(--border-ink)] bg-[var(--bg-surface-deep)]">
                 Status: {agentPipeline.agent3}
               </span>
             </div>
@@ -170,10 +170,10 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--border-ink)] pb-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 border-2 border-[var(--border-ink)] bg-[var(--monsoon-indigo)] text-[var(--brand-contrast)] flex items-center justify-center shrink-0 shadow-[2px_2px_0_var(--shadow-ink)]">
-              <Eye className="w-5 h-5" strokeWidth={1.75} />
+              <Eye className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--monsoon-indigo)]">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--monsoon-indigo)]">
                 AGENT 01 · VISION &amp; DAMAGE ASSESSMENT
               </span>
               <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
@@ -223,7 +223,7 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="atlas-card-flat bg-[var(--bg-surface-deep)] p-3.5 space-y-1.5">
-                <p className="font-mono text-[10px] font-bold uppercase text-[var(--monsoon-indigo)]">
+                <p className="font-mono text-[11px] font-bold uppercase text-[var(--monsoon-indigo)]">
                   Affected Areas Summary
                 </p>
                 <p className="text-[var(--text-primary)] leading-relaxed">
@@ -231,18 +231,18 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                 </p>
               </div>
               <div className="atlas-card-flat bg-[var(--bg-surface-deep)] p-3.5 space-y-1.5">
-                <p className="font-mono text-[10px] font-bold uppercase text-[var(--verdigris)]">
+                <p className="font-mono text-[11px] font-bold uppercase text-[var(--safe-text)]">
                   Floodwater &amp; Blocked Roads
                 </p>
                 <p className="text-[var(--text-primary)] leading-relaxed">
                   {latestObservation.agent1.visibleWaterIndicators.extentDescription}
                 </p>
-                <p className="font-semibold text-[var(--vermilion)] mt-1">
+                <p className="font-semibold text-[var(--alert-text)] mt-1">
                   {latestObservation.agent1.roadAndAccessObstructions.findings[0]}
                 </p>
               </div>
               <div className="atlas-card-flat bg-[var(--bg-surface-deep)] p-3.5 space-y-1.5">
-                <p className="font-mono text-[10px] font-bold uppercase text-[var(--clay)]">
+                <p className="font-mono text-[11px] font-bold uppercase text-[var(--clay-text)]">
                   Damage &amp; Caveats
                 </p>
                 <p className="text-[var(--text-primary)] leading-relaxed">
@@ -268,11 +268,11 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
         <SheetCornerMarks sheetLabel="MODULE A-02 · PHOTOGRAMMETRY" />
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--border-ink)] pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 border-2 border-[var(--border-ink)] bg-[var(--verdigris)] text-[#FAF5EB] flex items-center justify-center shrink-0 shadow-[2px_2px_0_var(--shadow-ink)]">
-              <Compass className="w-5 h-5" strokeWidth={1.75} />
+            <div className="w-10 h-10 border-2 border-[var(--border-ink)] bg-[#1B5E56] text-[#FAF5EB] flex items-center justify-center shrink-0 shadow-[2px_2px_0_var(--shadow-ink)]">
+              <Compass className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--verdigris)]">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--safe-text)]">
                 AGENT 02 · GEOLOCATION &amp; PHOTOGRAMMETRY
               </span>
               <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
@@ -292,8 +292,12 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
               <span className="font-mono text-[11px] font-bold uppercase text-[var(--text-primary)]">
                 Camera &amp; Reference Inputs
               </span>
-              <label className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase cursor-pointer">
+              <label
+                htmlFor="geo-has-gps"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase cursor-pointer"
+              >
                 <input
+                  id="geo-has-gps"
                   type="checkbox"
                   checked={geoInput.hasGps}
                   onChange={(e) =>
@@ -306,10 +310,14 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[var(--text-secondary)] mb-1">
+                <label
+                  htmlFor="geo-lat"
+                  className="block font-mono text-[11px] uppercase text-[var(--text-secondary)] mb-1"
+                >
                   Latitude
                 </label>
                 <input
+                  id="geo-lat"
                   type="text"
                   disabled={!geoInput.hasGps}
                   value={geoInput.latitude}
@@ -320,10 +328,14 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[var(--text-secondary)] mb-1">
+                <label
+                  htmlFor="geo-lon"
+                  className="block font-mono text-[11px] uppercase text-[var(--text-secondary)] mb-1"
+                >
                   Longitude
                 </label>
                 <input
+                  id="geo-lon"
                   type="text"
                   disabled={!geoInput.hasGps}
                   value={geoInput.longitude}
@@ -334,10 +346,14 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[var(--text-secondary)] mb-1">
+                <label
+                  htmlFor="geo-alt"
+                  className="block font-mono text-[11px] uppercase text-[var(--text-secondary)] mb-1"
+                >
                   Altitude (m)
                 </label>
                 <input
+                  id="geo-alt"
                   type="number"
                   value={geoInput.altitudeMeters}
                   onChange={(e) =>
@@ -350,10 +366,14 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[var(--text-secondary)] mb-1">
+                <label
+                  htmlFor="geo-pitch"
+                  className="block font-mono text-[11px] uppercase text-[var(--text-secondary)] mb-1"
+                >
                   Pitch (deg)
                 </label>
                 <input
+                  id="geo-pitch"
                   type="number"
                   value={geoInput.pitchDegrees}
                   onChange={(e) =>
@@ -366,10 +386,14 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[var(--text-secondary)] mb-1">
+                <label
+                  htmlFor="geo-focal"
+                  className="block font-mono text-[11px] uppercase text-[var(--text-secondary)] mb-1"
+                >
                   Focal (mm)
                 </label>
                 <input
+                  id="geo-focal"
                   type="number"
                   step="0.1"
                   value={geoInput.focalLengthMm}
@@ -383,10 +407,14 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] uppercase text-[var(--text-secondary)] mb-1">
+                <label
+                  htmlFor="geo-sensor-w"
+                  className="block font-mono text-[11px] uppercase text-[var(--text-secondary)] mb-1"
+                >
                   Sensor W (mm)
                 </label>
                 <input
+                  id="geo-sensor-w"
                   type="number"
                   step="0.1"
                   value={geoInput.sensorWidthMm}
@@ -403,10 +431,14 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
 
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
-                <label className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                <label
+                  htmlFor="geo-gcp-count"
+                  className="font-mono text-[11px] uppercase text-[var(--text-secondary)]"
+                >
                   GCP Count:
                 </label>
                 <input
+                  id="geo-gcp-count"
                   type="number"
                   min={0}
                   max={25}
@@ -420,8 +452,12 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                   className="w-16 border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] px-2 py-1 font-mono"
                 />
               </div>
-              <label className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase cursor-pointer">
+              <label
+                htmlFor="geo-ref-datum"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase cursor-pointer"
+              >
                 <input
+                  id="geo-ref-datum"
                   type="checkbox"
                   checked={geoInput.referenceDatumAvailable}
                   onChange={(e) =>
@@ -439,7 +475,7 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
           <div className="lg:col-span-6 atlas-card-flat bg-[var(--bg-surface-deep)] p-4 space-y-3 text-xs">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
               <div>
-                <div className="text-[10px] uppercase text-[var(--text-secondary)]">
+                <div className="text-[11px] uppercase text-[var(--text-secondary)]">
                   Coordinates
                 </div>
                 <div className="font-bold text-[var(--text-primary)] mt-0.5">
@@ -449,17 +485,17 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase text-[var(--text-secondary)]">
+                <div className="text-[11px] uppercase text-[var(--text-secondary)]">
                   GSD
                 </div>
-                <div className="font-bold text-[var(--verdigris)] mt-0.5">
+                <div className="font-bold text-[var(--safe-text)] mt-0.5">
                   {liveAgent2.gsdCmPerPixel !== null
                     ? `${liveAgent2.gsdCmPerPixel} cm/px`
                     : 'N/A'}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase text-[var(--text-secondary)]">
+                <div className="text-[11px] uppercase text-[var(--text-secondary)]">
                   Ground Swath
                 </div>
                 <div className="font-bold text-[var(--text-primary)] mt-0.5">
@@ -469,7 +505,7 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase text-[var(--text-secondary)]">
+                <div className="text-[11px] uppercase text-[var(--text-secondary)]">
                   Nadir Offset
                 </div>
                 <div className="font-bold text-[var(--text-primary)] mt-0.5">
@@ -481,8 +517,8 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
             </div>
 
             <div className="pt-2 border-t border-[var(--border-ink)]/25 space-y-1.5">
-              <div className="font-mono text-[11px] font-bold uppercase text-[var(--vermilion)] flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <div className="font-mono text-[11px] font-bold uppercase text-[var(--alert-text)] flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Positional Uncertainty Audit</span>
               </div>
               <p className="text-[var(--text-primary)] font-medium leading-relaxed">
@@ -501,11 +537,11 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
         <SheetCornerMarks sheetLabel="MODULE A-03 · SPATIAL TRIAGE" />
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--border-ink)] pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 border-2 border-[var(--border-ink)] bg-[var(--vermilion)] text-[#FAF5EB] flex items-center justify-center shrink-0 shadow-[2px_2px_0_var(--shadow-ink)]">
-              <ShieldAlert className="w-5 h-5" strokeWidth={1.75} />
+            <div className="w-10 h-10 border-2 border-[var(--border-ink)] bg-[#B82814] text-[#FAF5EB] flex items-center justify-center shrink-0 shadow-[2px_2px_0_var(--shadow-ink)]">
+              <ShieldAlert className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--vermilion)]">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--alert-text)]">
                 AGENT 03 · SPATIAL TRIAGE &amp; RESCUE COMMANDER
               </span>
               <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
@@ -534,7 +570,7 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
               >
                 <div className="flex items-start justify-between gap-2 border-b border-[var(--border-ink)]/25 pb-2">
                   <div>
-                    <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                    <span className="font-mono text-[11px] uppercase text-[var(--text-secondary)]">
                       Rank #{idx + 1} · {zone.elevationBandM}
                     </span>
                     <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
@@ -547,7 +583,7 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                 {/* 4 Segmented Factor Bars */}
                 <div className="space-y-1.5">
                   {factors.map((f) => (
-                    <div key={f.label} className="flex items-center gap-2 text-[10px] font-mono">
+                    <div key={f.label} className="flex items-center gap-2 text-[11px] font-mono">
                       <span className="w-7 font-bold text-[var(--text-secondary)]">
                         {f.label}
                       </span>
@@ -568,7 +604,7 @@ export const AiIntelligenceView: React.FC<AiIntelligenceViewProps> = ({
                     {zone.priorityTier}
                   </p>
                   <p className="leading-relaxed">{zone.prioritizationRationale}</p>
-                  <p className="font-mono text-[10px] text-[var(--text-secondary)]">
+                  <p className="font-mono text-[11px] text-[var(--text-secondary)]">
                     Facilities: {zone.keyFacilities[0]}
                   </p>
                 </div>

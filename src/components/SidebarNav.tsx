@@ -155,11 +155,11 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                     : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-transparent hover:border-[var(--border-ink)]'
                 }`}
               >
-                <span className="font-mono text-[9px] font-bold leading-none">
+                <span className="font-mono text-[11px] font-bold leading-none">
                   {item.index}
                 </span>
                 <Icon className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                <span className="rail-label-vertical font-mono text-[9px] font-bold uppercase tracking-[0.14em] leading-none py-0.5 whitespace-nowrap">
+                <span className="rail-label-vertical font-mono text-[11px] font-bold uppercase tracking-[0.14em] leading-none py-0.5 whitespace-nowrap">
                   {item.shortLabel}
                 </span>
               </button>
@@ -169,7 +169,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
         {/* Bottom survey sheet marker */}
         <div className="pl-2 flex flex-col items-center gap-1 text-[var(--text-secondary)]">
-          <span className="rail-label-vertical font-mono text-[9px] uppercase tracking-[0.12em]">
+          <span className="rail-label-vertical font-mono text-[11px] uppercase tracking-[0.12em]">
             TIDE {floodSeverityDelta >= 0 ? `+${floodSeverityDelta}` : floodSeverityDelta}
           </span>
         </div>
@@ -191,13 +191,13 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 onSelectSection(item.id);
                 setMoreOpen(false);
               }}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-mono uppercase border-r border-[var(--border-ink)]/25 cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-mono uppercase border-r border-[var(--border-ink)]/25 cursor-pointer ${
                 isActive
                   ? 'bg-[var(--turmeric)] text-[#1C1A17] font-bold'
                   : 'text-[var(--text-primary)]'
               }`}
             >
-              <Icon className="w-4 h-4" strokeWidth={1.6} />
+              <Icon className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
               <span className="truncate max-w-[64px]">{item.shortLabel}</span>
             </button>
           );
@@ -207,13 +207,13 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           type="button"
           onClick={() => setMoreOpen((v) => !v)}
           aria-expanded={moreOpen}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-mono uppercase cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-mono uppercase cursor-pointer ${
             activeSection === 'intelligence' || activeSection === 'exports' || moreOpen
               ? 'bg-[var(--monsoon-indigo)] text-[var(--brand-contrast)] font-bold'
               : 'text-[var(--text-primary)]'
           }`}
         >
-          <MoreHorizontal className="w-4 h-4" strokeWidth={1.6} />
+          <MoreHorizontal className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
           <span>MORE</span>
         </button>
       </nav>

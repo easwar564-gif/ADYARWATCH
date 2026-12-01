@@ -92,9 +92,9 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
             <button
               type="button"
               onClick={onResetSimulation}
-              className="atlas-btn-secondary px-2.5 py-1 font-mono text-[10px] uppercase inline-flex items-center gap-1 cursor-pointer"
+              className="atlas-btn-secondary px-2.5 py-1 font-mono text-[11px] uppercase inline-flex items-center gap-1 cursor-pointer"
             >
-              <RotateCcw className="w-3 h-3" />
+              <RotateCcw className="w-3 h-3" aria-hidden="true" />
               <span>Reset</span>
             </button>
           </div>
@@ -109,7 +109,7 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
                 >
                   Flood Severity Shift
                 </label>
-                <span className="font-mono text-sm font-bold tabular-nums text-[var(--vermilion)]">
+                <span className="font-mono text-sm font-bold tabular-nums text-[var(--alert-text)]">
                   {simulation.floodSeverityDelta > 0 ? '+' : ''}
                   {simulation.floodSeverityDelta} pts
                 </span>
@@ -129,7 +129,7 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
                 }
                 className="w-full accent-[#D6361F] cursor-pointer"
               />
-              <div className="flex justify-between font-mono text-[9px] uppercase text-[var(--text-secondary)]">
+              <div className="flex justify-between font-mono text-[11px] uppercase text-[var(--text-secondary)]">
                 <span>-20 Receding</span>
                 <span>0 Baseline</span>
                 <span>+40 Surge</span>
@@ -164,7 +164,7 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
                 }
                 className="w-full accent-[#2B2D6E] cursor-pointer"
               />
-              <div className="flex justify-between font-mono text-[9px] uppercase text-[var(--text-secondary)]">
+              <div className="flex justify-between font-mono text-[11px] uppercase text-[var(--text-secondary)]">
                 <span>0.7× Hardened</span>
                 <span>1.0× Baseline</span>
                 <span>1.5× Degraded</span>
@@ -186,9 +186,10 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
                       key={edge.id}
                       type="button"
                       onClick={() => toggleRoadBlocked(edge.id)}
+                      aria-pressed={isBlocked}
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 border-2 border-[var(--border-ink)] text-left transition-colors cursor-pointer ${
                         isBlocked
-                          ? 'bg-[var(--vermilion)] text-[#FAF5EB]'
+                          ? 'bg-[#B82814] text-[#FAF5EB]'
                           : 'bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-deep)]'
                       }`}
                     >
@@ -196,11 +197,11 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
                         <div className="font-display font-bold text-xs truncate">
                           {edge.roadName}
                         </div>
-                        <div className="font-mono text-[10px] opacity-85 tabular-nums">
+                        <div className="font-mono text-[11px] opacity-95 tabular-nums">
                           {edge.distanceKm} km {edge.isBridgeOrCauseway ? '· Bridge/Causeway' : ''}
                         </div>
                       </div>
-                      <span className="font-mono text-[10px] font-bold uppercase shrink-0">
+                      <span className="font-mono text-[11px] font-bold uppercase shrink-0">
                         {isBlocked ? 'BLOCKED' : 'OPEN'}
                       </span>
                     </button>
@@ -231,7 +232,7 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
             <div>
               <label
                 htmlFor="route-origin"
-                className="block font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)] mb-1"
+                className="block font-mono text-[11px] font-bold uppercase text-[var(--text-secondary)] mb-1"
               >
                 Staging Origin
               </label>
@@ -252,7 +253,7 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
             <div>
               <label
                 htmlFor="route-dest"
-                className="block font-mono text-[10px] font-bold uppercase text-[var(--text-secondary)] mb-1"
+                className="block font-mono text-[11px] font-bold uppercase text-[var(--text-secondary)] mb-1"
               >
                 Target Destination
               </label>
@@ -272,9 +273,9 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
           </div>
 
           {!routeResult.reachable ? (
-            <div className="atlas-card-flat bg-[var(--bg-surface-deep)] border-[var(--vermilion)] p-4 text-xs space-y-1.5">
-              <div className="font-mono font-bold uppercase text-[var(--vermilion)] flex items-center gap-2">
-                <Ban className="w-4 h-4" />
+            <div role="status" className="atlas-card-flat bg-[var(--bg-surface-deep)] border-[var(--vermilion)] p-4 text-xs space-y-1.5">
+              <div className="font-mono font-bold uppercase text-[var(--alert-text)] flex items-center gap-2">
+                <Ban className="w-4 h-4" aria-hidden="true" />
                 <span>No Accessible Path in Demo Graph</span>
               </div>
               <p className="text-[var(--text-primary)] leading-relaxed">
@@ -285,7 +286,7 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-3 font-mono tabular-nums">
                 <div className="atlas-card-flat bg-[var(--bg-surface-deep)] p-3">
-                  <div className="text-[10px] uppercase text-[var(--text-secondary)]">
+                  <div className="text-[11px] uppercase text-[var(--text-secondary)]">
                     Total Distance
                   </div>
                   <div className="font-display font-black text-2xl text-[var(--monsoon-indigo)]">
@@ -293,7 +294,7 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
                   </div>
                 </div>
                 <div className="atlas-card-flat bg-[var(--bg-surface-deep)] p-3">
-                  <div className="text-[10px] uppercase text-[var(--text-secondary)]">
+                  <div className="text-[11px] uppercase text-[var(--text-secondary)]">
                     Segments
                   </div>
                   <div className="font-display font-black text-2xl text-[var(--text-primary)]">
@@ -301,10 +302,10 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
                   </div>
                 </div>
                 <div className="atlas-card-flat bg-[var(--bg-surface-deep)] p-3">
-                  <div className="text-[10px] uppercase text-[var(--text-secondary)]">
+                  <div className="text-[11px] uppercase text-[var(--text-secondary)]">
                     Road Blocks
                   </div>
-                  <div className="font-display font-black text-2xl text-[var(--vermilion)]">
+                  <div className="font-display font-black text-2xl text-[var(--alert-text)]">
                     {simulation.blockedRoadIds.length}
                   </div>
                 </div>
@@ -325,7 +326,7 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
                         <div className="font-display font-bold text-[var(--text-primary)]">
                           {i + 1}. {step.roadName}
                         </div>
-                        <div className="font-mono text-[10px] text-[var(--text-secondary)] truncate mt-0.5">
+                        <div className="font-mono text-[11px] text-[var(--text-secondary)] truncate mt-0.5">
                           {step.fromLabel} &rarr; {step.toLabel}
                         </div>
                       </div>
@@ -367,7 +368,7 @@ export const RescueOperationsView: React.FC<RescueOperationsViewProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b-2 border-[var(--border-ink)] font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+              <tr className="border-b-2 border-[var(--border-ink)] font-mono text-[11px] uppercase text-[var(--text-secondary)]">
                 <th className="py-2.5 pr-4">Priority Level</th>
                 <th className="py-2.5 pr-4">Location</th>
                 <th className="py-2.5 pr-4">Score &amp; Band</th>
