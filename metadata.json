@@ -1,0 +1,6 @@
+{
+  "name": "ADYARWATCH",
+  "description": "AI-assisted disaster assessment, geographic intelligence, and transparent rescue prioritization command centre for Chennai's Adyar River flood corridor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

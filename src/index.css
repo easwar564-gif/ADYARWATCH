@@ -1,0 +1,349 @@
+@import "tailwindcss";
+
+:root {
+  /* Core Monsoon Atlas Paper Palette */
+  --paper: #F3EBDD;
+  --paper-deep: #E8DCC6;
+  --paper-card: #FAF5EB;
+  --ink: #1C1A17;
+  --ink-soft: #5B554B;
+  --monsoon-indigo: #2B2D6E;
+  --turmeric: #E6A817;
+  --vermilion: #D6361F;
+  --verdigris: #2F8F83;
+  --aubergine: #4A1F4F;
+  --clay: #B5654A;
+  --sand: #E9D9A8;
+
+  /* Semantic tokens (Light Paper default) */
+  --bg-canvas: var(--paper);
+  --bg-surface: var(--paper-card);
+  --bg-surface-deep: var(--paper-deep);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --border-ink: #1C1A17;
+  --shadow-ink: #1C1A17;
+  --brand-accent: var(--monsoon-indigo);
+  --brand-contrast: #FAF5EB;
+  --alert-text: #9E210F;
+  --safe-text: #1B5E56;
+  --contour-stroke: rgba(28, 26, 23, 0.08);
+  --grain-opacity: 0.035;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+[data-theme="night-watch"] {
+  /* Deep Aubergine-Ink Night Watch Theme (Never Navy) */
+  --paper: #1A1020;
+  --paper-deep: #25182D;
+  --paper-card: #211429;
+  --ink: #F3EBDD;
+  --ink-soft: #C7BBD0;
+  --monsoon-indigo: #A69BF2;
+  --turmeric: #E6A817;
+  --vermilion: #F05D47;
+  --verdigris: #43B8A9;
+  --aubergine: #7C3D83;
+  --clay: #D4856A;
+  --sand: #CBB985;
+
+  --bg-canvas: #1A1020;
+  --bg-surface: #23162B;
+  --bg-surface-deep: #2D1D37;
+  --text-primary: #F3EBDD;
+  --text-secondary: #C7BBD0;
+  --border-ink: #D8CBB8;
+  --shadow-ink: #0B050F;
+  --brand-accent: #E6A817;
+  --brand-contrast: #1A1020;
+  --alert-text: #FF8773;
+  --safe-text: #62D4C5;
+  --contour-stroke: rgba(243, 235, 221, 0.07);
+  --grain-opacity: 0.04;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    min-height: 100vh;
+    position: relative;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 3px solid var(--monsoon-indigo);
+    outline-offset: 2px;
+  }
+}
+
+/* Topographic contour SVG background pattern + subtle paper grain */
+.atlas-canvas-bg {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(230, 168, 23, 0.06) 0%, transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%235B554B' stroke-opacity='0.11' stroke-width='1'%3E%3Cpath d='M-20 70 C 60 35, 130 115, 220 75 S 330 35, 390 80'/%3E%3Cpath d='M-20 115 C 75 80, 145 160, 235 120 S 335 80, 390 125'/%3E%3Cpath d='M-20 165 C 90 130, 160 210, 250 170 S 340 135, 390 175'/%3E%3Cpath d='M-20 220 C 80 185, 150 265, 240 225 S 330 190, 390 230'/%3E%3Cpath d='M-20 280 C 65 245, 135 320, 225 280 S 325 250, 390 285'/%3E%3Cellipse cx='275' cy='95' rx='46' ry='22' transform='rotate(-14 275 95)'/%3E%3Cellipse cx='275' cy='95' rx='24' ry='11' transform='rotate(-14 275 95)'/%3E%3Cellipse cx='92' cy='252' rx='54' ry='26' transform='rotate(10 92 252)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, 360px 360px;
+}
+
+.atlas-paper-grain {
+  background-image: radial-gradient(var(--border-ink) 0.55px, transparent 0.55px);
+  background-size: 16px 16px;
+  opacity: var(--grain-opacity);
+}
+
+/* Risograph / Survey Sheet hard-edged card */
+.atlas-card {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 2px;
+  box-shadow: 6px 6px 0 var(--shadow-ink);
+  position: relative;
+}
+
+.atlas-card-deep {
+  background-color: var(--bg-surface-deep);
+  border: 2px solid var(--border-ink);
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 var(--shadow-ink);
+  position: relative;
+}
+
+.atlas-card-flat {
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-ink);
+  border-radius: 2px;
+}
+
+/* Tactile risograph buttons */
+.atlas-btn-primary {
+  background-color: var(--turmeric);
+  color: #1C1A17;
+  border: 2px solid var(--border-ink);
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 var(--shadow-ink);
+  font-weight: 700;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.atlas-btn-primary:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--shadow-ink);
+}
+
+.atlas-btn-primary:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--shadow-ink);
+}
+
+.atlas-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.atlas-btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-ink);
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 var(--shadow-ink);
+  font-weight: 600;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.atlas-btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-surface-deep);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--shadow-ink);
+}
+
+.atlas-btn-secondary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--shadow-ink);
+}
+
+.atlas-btn-indigo {
+  background-color: var(--monsoon-indigo);
+  color: var(--brand-contrast);
+  border: 2px solid var(--border-ink);
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 var(--shadow-ink);
+  font-weight: 700;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.atlas-btn-indigo:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--shadow-ink);
+}
+
+.atlas-btn-indigo:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--shadow-ink);
+}
+
+/* Rubber-stamp badge */
+.atlas-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 2px solid var(--vermilion);
+  color: var(--vermilion);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  background-color: rgba(214, 54, 31, 0.06);
+}
+
+/* Rotated 90-deg rail labels */
+.rail-label-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Scrolling ticker */
+@keyframes atlas-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.atlas-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: atlas-marquee 38s linear infinite;
+}
+
+.atlas-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes stroke-draw {
+  from {
+    stroke-dashoffset: 400;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-stroke-draw {
+  stroke-dasharray: 400;
+  animation: stroke-draw 550ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-surface-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ink-soft);
+  border-radius: 1px;
+}
+
+/* Leaflet Monsoon Atlas muted paper-cartography filter & popup styling */
+.leaflet-container {
+  background: var(--paper-deep);
+  font-family: var(--font-sans);
+}
+
+.atlas-map-tiles .leaflet-tile-pane {
+  filter: sepia(0.38) saturate(0.62) contrast(0.95) brightness(1.02);
+}
+
+[data-theme="night-watch"] .atlas-map-tiles .leaflet-tile-pane {
+  filter: invert(0.92) hue-rotate(225deg) saturate(0.55) contrast(0.92) brightness(0.88);
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-ink);
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 var(--shadow-ink);
+}
+
+.leaflet-popup-tip {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-ink);
+}
+
+.leaflet-popup-content {
+  margin: 10px 12px;
+}
+
+.leaflet-popup-close-button {
+  color: var(--text-primary) !important;
+  font-weight: 700;
+}
+
+.leaflet-control-zoom a {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border: 1.5px solid var(--border-ink) !important;
+  border-radius: 0 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: var(--turmeric) !important;
+  color: #1C1A17 !important;
+}
+
+.leaflet-control-attribution {
+  background: var(--bg-surface) !important;
+  color: var(--text-secondary) !important;
+  border-top: 1px solid var(--border-ink);
+  border-left: 1px solid var(--border-ink);
+  font-family: var(--font-mono);
+  font-size: 9px !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--monsoon-indigo) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-ticker-track {
+    animation: none !important;
+  }
+  .animate-stroke-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
